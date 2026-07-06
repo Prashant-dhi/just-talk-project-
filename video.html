@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="js/jquery/jquery-1.8.2.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="css/msdropdown/dd.css" />
+  <script src="js/msdropdown/jquery.dd.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="css/msdropdown/flags.css" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #d6d3d4;
+    }
+
+    .video-container {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+    }
+
+    .video-container video {
+      width: 40%;
+      box-sizing: border-box;
+      background-color: white;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+
+    #chat-container {
+      width: 100%;
+      padding: 1%;
+      box-sizing: border-box;
+      background-color: #d4d4d4;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+
+    #messages {
+      overflow-y: scroll;
+      height: 300%;
+      border: 1px solid #ccc;
+      padding: 5px;
+      margin-bottom: 20px;
+    }
+
+    #message-form {
+      display: flex;
+    }
+
+    #message-input {
+      flex-grow: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-right: none;
+    }
+
+    #send-button {
+      padding: 10px;
+      background-image: linear-gradient(135deg, #ff9a9e 10%, #F6416C 100%);
+      color: white;
+      border-radius: 4%;
+      border: none;
+      cursor: pointer;
+    }
+
+    .buttontype {
+      padding: 10px 20px;
+      font-size: 28px;
+      text-align: center;
+      cursor: pointer;
+      color: #fff;
+      background-color: #b82f2f;
+      border-radius: 20px;
+      box-shadow: 0 10px #999;
+    }
+
+    .buttontype:hover {
+      background-color: #df4040
+    }
+
+    .buttontype:active {
+      background-color: #b12016;
+      box-shadow: 0 5px rgb(25, 25, 25);
+      transform: translateY(5px);
+    }
+
+    .button {
+      padding: 10px 20px;
+      font-size: 28px;
+      text-align: center;
+      cursor: pointer;
+      color: #fff;
+      background-color: #52c942;
+      border-radius: 20px;
+      box-shadow: 0 10px #999;
+    }
+
+    .button:hover {
+      background-color: #5fad55;
+    }
+
+    .button:active {
+      background-color: #28861f;
+      box-shadow: 0 5px rgb(25, 25, 25);
+      transform: translateY(5px);
+    }
+
+    .select {
+      width: 25%;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+
+<body>
+ 
+  <div class="video-container">
+    <video id="localVideo" autoplay muted></video>
+    <video id="remoteVideo" autoplay></video>
+  </div>
+  <br>
+  <br>
+
+  <select name="countries" id="countries"  style="margin-left: 84%">
+    <option value='ad' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag ad" data-title="Andorra">
+      Andorra</option>
+    <option value='ae' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag ae"
+      data-title="United Arab Emirates">United Arab Emirates</option>
+    <option value='af' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag af"
+      data-title="Afghanistan">Afghanistan</option>
+    <option value='ag' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag ag"
+      data-title="Antigua and Barbuda">Antigua and Barbuda</option>
+    <option value='ai' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag ai" data-title="Anguilla">
+      Anguilla</option>
+    <option value='al' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag al" data-title="Albania">
+      Albania</option>
+    <option value='am' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag am" data-title="Armenia">
+      Armenia</option>
+    <option value='an' data-image="images/msdropdown/icons/blank.gif" data-imagecss="flag an"
+      data-title="Netherlands Antilles">Netherlands Antilles</option>
+  </select>
+
+  <button class="button" style="margin-left: 4%">Next</button>
+  <button class="buttontype" style="margin-left: 1%">Stop</button>
+  <br>
+  <br>
+
+  <div id="chat-container">
+    <div id="messages"></div>
+    <form id="message-form">
+      <input type="text" id="message-input" placeholder="Type your message here...">
+      <button type="submit" id="send-button">Send</button>
+    </form>
+  </div>
+ 
+  <script>
+    $(document).ready(function () {
+      $("#countries").msDropdown();
+    })
+  </script>
+
+  <script>
+
+    // JavaScript for video_call.html and chat.html
+    const localVideo = document.getElementById('localVideo');
+    const remoteVideo = document.getElementById('remoteVideo');
+    const chatBox = document.getElementById('chatBox');
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then(stream => {
+        localVideo.srcObject = stream;
+        //  peer connection and signaling goes here
+      })
+      .catch(error => {
+        console.error('Error accessing media devices: ', error);
+      });
+
+    // Code for send and receiving chat msg goes here...
+
+
+//............................//
+
+
+//msg server 
+    const socket = new WebSocket('wss://your-websocket-server.com');
+
+socket.onmessage = function(event) {
+	const message = event.data;
+	const chatBox = document.getElementById('chat-box');
+	chatBox.innerHTML += `<p>${message}</p>`;
+};
+
+document.getElementById('send-button').addEventListener('click', function() {
+	const messageInput = document.getElementById('message-input');
+	const message = messageInput.value;
+	socket.send(message);
+	messageInput.value = '';
+});
+
+const WebSocket = require('ws');
+const wss = new WebSocket.Server({ port: 8080 });
+
+const clients = new Set();
+
+wss.on('connection', function(socket) {
+	clients.add(socket);
+
+	socket.on('message', function(message) {
+		for (const client of clients) {
+			if (client !== socket && client.readyState === WebSocket.OPEN) {
+				client.send(message);
+			}
+		}
+	});
+
+	socket.on('close', function() {
+		clients.delete(socket);
+	});
+});
+
+const users = [];
+
+function addUser(user) {
+	users.push(user);
+	if (users.length > 1) {
+		const partner = users.pop();
+		user.connectTo(partner);
+	}
+}
+
+function removeUser(user) {
+	users.splice(users.indexOf(user), 1);
+}
+  </script>
+</body>
+
+</html>
